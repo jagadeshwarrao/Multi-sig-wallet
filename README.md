@@ -1,57 +1,195 @@
-# Sample Hardhat 3 Beta Project (`node:test` and `viem`)
+# 🧾 MultiSig Wallet (Hardhat)
 
-This project showcases a Hardhat 3 Beta project using the native Node.js test runner (`node:test`) and the `viem` library for Ethereum interactions.
+A secure, production-grade **Ethereum Multi-Signature Wallet** built with **Solidity** and **Hardhat**.  
+It allows multiple owners to collectively manage funds — no single owner can execute transactions without reaching a required approval threshold.
 
-To learn more about the Hardhat 3 Beta, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3 Beta](https://hardhat.org/hardhat3-beta-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+---
 
-## Project Overview
+## 🚀 Features
 
-This example project includes:
+- ✅ Multiple wallet owners  
+- ✅ Configurable confirmation threshold  
+- ✅ Submit / Confirm / Revoke / Execute transaction flow  
+- ✅ Supports ETH transfers **and** arbitrary contract calls  
+- ✅ Emits detailed events for off-chain tracking  
+- ✅ Easily extendable (add owners, timelocks, or off-chain signatures)
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using [`node:test`](nodejs.org/api/test.html), the new Node.js native test runner, and [`viem`](https://viem.sh/).
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+---
 
-## Usage
+## 🧰 Tech Stack
 
-### Running Tests
+- **Solidity** `^0.8.20`  
+- **Hardhat** (Ethereum dev environment)  
+- **Ethers.js** + **Waffle** + **Chai** for testing  
+- Local Hardhat network for development  
 
-To run all the tests in the project, execute the following command:
+---
 
-```shell
+## 📦 Installation
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/<your-username>/multisig-hardhat.git
+cd multisig-hardhat
+npm install
+```
+
+---
+
+## ⚙️ Configuration
+
+The default Hardhat network configuration uses chainId: 1337.
+
+If you'd like to deploy to testnets (Goerli, Sepolia, etc.), add your credentials in hardhat.config.js:
+
+```js
+networks: {
+  sepolia: {
+    url: "https://sepolia.infura.io/v3/<INFURA_API_KEY>",
+    accounts: ["0x<PRIVATE_KEY>"]
+  }
+}
+```
+
+---
+
+## 🧑‍💻 Compile Contracts
+
+```bash
+npx hardhat compile
+```
+
+---
+
+## 🧪 Run Tests
+
+Comprehensive test suite located in test/multisig.test.js:
+
+```bash
 npx hardhat test
 ```
 
-You can also selectively run the Solidity or `node:test` tests:
+Sample test output:
 
-```shell
-npx hardhat test solidity
-npx hardhat test nodejs
+```
+  MultiSigWallet
+    ✔ submits, confirms and executes ETH transfer (250ms)
+    ✔ executes a contract call (130ms)
 ```
 
-### Make a deployment to Sepolia
+---
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
+## 🧱 Deploy Locally
 
-To run the deployment to a local chain:
+Start a local Hardhat network:
 
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
+```bash
+npx hardhat node
 ```
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
+Then, in a new terminal, deploy the contract:
 
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
-
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
+```bash
+npx hardhat run scripts/deploy.js --network localhost
 ```
 
-After setting the variable, you can run the deployment with the Sepolia network:
+Example output:
 
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
 ```
+Deployer: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Owner1: 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+Owner2: 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
+Owner3: 0x90F79bf6EB2c4f870365E785982E1f101E93b906
+MultiSig deployed to: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+Funded multisig with 5 ETH
+```
+
+---
+
+## 💸 Propose, Confirm & Execute a Transaction
+
+Use the provided script scripts/proposeConfirmExecute.js to simulate the multisig workflow.
+
+Set your deployed contract address:
+
+```bash
+export MULTISIG=0x5FbDB2315678afecb367f032d93F642f64180aa3
+```
+
+Run the script:
+
+```bash
+npx hardhat run scripts/proposeConfirmExecute.js --network localhost
+```
+
+Example output:
+
+```
+Network: localhost
+Submitted txId: 0
+Owner2 confirmed tx
+Executed tx. Recipient balance increased by: 1.0
+```
+
+---
+
+## 🧩 Contract Overview
+
+### Constructor
+
+```solidity
+constructor(address[] memory _owners, uint256 _required)
+```
+
+Initializes the multisig with a list of owners and the number of confirmations required.
+
+### Core Functions
+
+| Function | Description |
+|----------|-------------|
+| `submitTransaction(address to, uint256 value, bytes data)` | Propose a new transaction |
+| `confirmTransaction(uint txId)` | Approve a transaction |
+| `revokeConfirmation(uint txId)` | Revoke your confirmation |
+| `executeTransaction(uint txId)` | Execute when enough confirmations exist |
+| `getOwners()` | View all owners |
+| `getTransaction(uint txId)` | Inspect a specific transaction |
+
+---
+
+## 🧠 Example Use Cases
+
+- DAO or startup treasury management
+- Shared wallet for project teams
+- Safeguarded fund disbursements (requires multiple approvals)
+- Multi-owner DeFi interactions
+
+---
+
+## 🔐 Security Notes
+
+- Contract marks transactions as executed before external calls to prevent reentrancy.
+- Always verify owner addresses before deployment.
+- For production use, add:
+  - Off-chain signature support (executeWithSignatures)
+  - Timelock between approval and execution
+  - Weighted owners or guardian roles
+
+---
+
+## 🪄 Next Steps (Optional Enhancements)
+
+- 🧾 Add Off-Chain Signature Flow (Gnosis Safe-style ECDSA approvals)
+- ⏳ Introduce Timelock for scheduled or delayed executions
+- 🧑‍⚖️ Weighted Multisig (e.g., 3 owners, 5 votes total)
+- 🌐 Frontend UI using React + Ethers.js
+
+---
+
+## 🧠 License
+
+MIT License © 2025  
+Developed for educational and professional blockchain development purposes.
+
+---
+
